@@ -1,6 +1,13 @@
 # R2 Companion
 
-A privacy-first, unofficial reference app for Rivian R2 owners. This first build searches **six original notes about the companion**. It demonstrates on-device retrieval, source citations and abstention before vehicle instructions are introduced. For vehicle operation, use the [official R2 Owner’s Guide](https://rivian.com/support/article/r2-owners-guide).
+A privacy-first, unofficial reference app for Rivian R2 owners. Import a supported Owner’s Guide to search its bookmarked sections with keywords or an optional on-device embedding model. Each result opens the original PDF at its cited page. The six-note sample library is also available without a guide.
+
+## Search your guide
+
+1. Open **Owner’s Guide** and select **Choose guide PDF**. The supported file is the U.S. November 2026 edition for model year 2027, software 2026.41. The app checks the file contents against the verified edition.
+2. Enter a topic such as **fob software**. Select **Enable semantic heading search** to use natural-language questions. For example, try **Where do I read about updating the car software?**
+3. Open **Local PDF** or **Official PDF** to read the full source. A link lands on the start page of the section. Some topics span several pages, and browser PDF viewers vary in their support for page fragments.
+4. The guide stays in this browser until you choose **Remove guide** or the browser clears its storage. First-time semantic search downloads public model assets. PDF import and keyword navigation work with just the app assets. [Official guide listing](https://rivian.com/support/article/r2-owners-guide)
 
 ## Run locally
 
@@ -28,6 +35,8 @@ npm run evaluate
 
 The build includes strict type checking. Browser tests serve the production build on loopback under the GitHub Pages project path. The standard suite exercises search, citations, local storage and failed model downloads. The model suite uses real weights and tests inference after disconnecting the browser. The evaluation command compares the three retrieval methods on labeled demo questions. First-time model checks require network access. GitHub Actions runs the unit, build and standard browser checks. To inspect the build locally, use `npm run preview`.
 
+With the verified PDF present in the ignored `r2-owners-guide/` directory, run `npm run test:guide` for real-file Chromium and WebKit checks, including semantic search. Use `npm run evaluate:guide` to compare ranking methods on the imported headings. [Manual navigation evaluation](docs/MANUAL_IMPORT.md)
+
 ## Deploy to GitHub Pages
 
 1. In the repository’s **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. [Repository Pages settings](https://github.com/jrrychen/rivian-r2-companion/settings/pages)
@@ -38,7 +47,7 @@ Subsequent pushes to `main` repeat the deployment. To republish the current comm
 
 ## Guide provenance
 
-The supplied file `r2-owners-guide/r2-my27-og-en-us-2026410.pdf` matches Rivian’s U.S. November 2026 edition for model year 2027, software 2026.41. The project records the digest and official URL. The local guide directory is ignored by Git and excluded from the app. Searchable manual import, verified procedural context, physical iPhone testing and offline page reload are later milestones. [Source register](docs/DATA_SOURCES.md)
+The supplied file `r2-owners-guide/r2-my27-og-en-us-2026410.pdf` matches Rivian’s U.S. November 2026 edition for model year 2027, software 2026.41. The project records the digest and official URL. The local guide directory is ignored by Git and excluded from the app. Body-text search, reviewed procedural answers, physical iPhone testing and offline page reload remain open milestones. [Source register](docs/DATA_SOURCES.md)
 
 ## Project documents
 

@@ -14,7 +14,7 @@ On December 14, 2026, the English (United States) link on Rivian’s R2 support 
 | Model year | 2027 |
 | File size | 5,419,899 bytes |
 | SHA-256 | `d0f73ca2b6935226d7487d0550948bd5e8158e4efffec89026cf98e58986a34e` |
-| Application status | Provenance verified. Full-manual ingestion and passage verification are pending. |
+| Application status | Digest verified. Local import supports all 328 navigable bookmarks. Procedure verification is pending. |
 
 To verify another local copy on macOS, run the following command and compare all 64 digits. Reused filenames alone cannot identify a revision.
 
@@ -26,7 +26,7 @@ shasum -a 256 r2-owners-guide/r2-my27-og-en-us-2026410.pdf
 
 A Chromium page with origin `https://jrrychen.github.io` fetched the full edition-specific URL using a credential-free browser fetch. The response was HTTP 200, type `cors`, and the body hashed to the value above. An eight-byte range request with the same Origin header returned HTTP 206, `Content-Type: application/pdf` and `Access-Control-Allow-Origin: *`. The landing page resolves its link after rendering. Future update checks should follow that link and verify the file again. Cross-origin behavior can change by URL and edition.
 
-For the import milestone, a file picker can supply PDF bytes directly to PDF.js. This avoids dependence on cross-origin asset access and lets an owner keep a local copy. Prototype selection, digest validation, layout extraction and page mapping on the device. Evaluate warning blocks, multi-column text, diagrams, inter-page steps and printed page labels before returning any vehicle instructions. [PDF.js FAQ](https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions) · [PDF.js document loading API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html)
+The importer supplies local bytes from the file picker to PDF.js 6.5.438 (Apache-2.0). This avoids dependence on cross-origin asset access and lets an owner keep a local copy. The PDF permits printing and disables copying. The importer reads the outline and resolves its destinations on the device. Evaluate warning blocks, multi-column text, diagrams, inter-page steps and printed page labels before returning any vehicle instructions. [PDF.js FAQ](https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions) · [PDF.js document loading API](https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib.html)
 
 ### Rights and release scope
 
@@ -34,7 +34,7 @@ The PDF carries Rivian’s copyright notice. Rivian’s U.S. terms reserve intel
 
 ## Demonstration corpus
 
-Sample edition 1 contains six English notes in `src/search/corpus.ts` describe the companion itself. They were written for this repository and fall under its MIT license. Each search result carries the sample edition, reproduces a complete note and links to its source anchor. The official guide link is a separate reference. Treat changes to sample text as changes to the evaluation corpus. [Sample notes](../src/search/corpus.ts) · [Project license](../LICENSE)
+Sample edition 1 contains six English notes in `src/search/corpus.ts` that describe the companion itself. They were written for this repository and fall under its MIT license. Each search result carries the sample edition, reproduces a complete note and links to its source anchor. The official guide link is a separate reference. Treat changes to sample text as changes to the evaluation corpus. [Sample notes](../src/search/corpus.ts) · [Project license](../LICENSE)
 
 ## Embedding model and runtime
 

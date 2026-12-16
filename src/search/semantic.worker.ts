@@ -1,5 +1,5 @@
 import { loadSimilarityScorer } from './model'
-import { hybridSearch, type WorkerReply, type WorkerRequest } from './index'
+import type { WorkerReply, WorkerRequest } from './index'
 
 function reply(message: WorkerReply) {
   self.postMessage(message)
@@ -19,8 +19,7 @@ async function drainQueue() {
       const { id, query } = pending
       pending = undefined
       try {
-        const matches = hybridSearch(query, await score(query))
-        reply({ type: 'results', id, notes: matches })
+        reply({ type: 'results', id, similarities: await score(query) })
       } catch {
         reply({ type: 'error', id, message: 'Semantic search failed for this question. Keyword search is available.' })
       }
@@ -35,7 +34,7 @@ async function drainQueue() {
 
 self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
   if (data.type === 'init') {
-    loading ??= loadSimilarityScorer()
+    loading ??= loadSimilarityScorer(data.texts)
     try {
       await loading
       reply({ type: 'ready' })

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { keywordSearch, type Note, type WorkerReply, type WorkerRequest } from './search'
+import type { WorkerReply, WorkerRequest } from './search'
 
 type ModelState = 'idle' | 'loading' | 'ready' | 'error'
-interface SearchResult {
+interface SearchResult<T> {
   query: string
-  notes: Note[]
+  notes: T[]
   mode: 'Keyword' | 'Hybrid'
 }
 
@@ -12,18 +12,32 @@ function dispatch(worker: Worker, message: WorkerRequest) {
   worker.postMessage(message)
 }
 
-export function useSearch() {
+export function useSearch<T>(
+  keywordSearch: (query: string) => T[],
+  hybridSearch: (query: string, similarities: number[]) => T[],
+  texts?: string[],
+  active = true,
+) {
   const [model, setModel] = useState<ModelState>('idle')
-  const [result, setResult] = useState<SearchResult>()
+  const [result, setResult] = useState<SearchResult<T>>()
   const [ranking, setRanking] = useState(false)
   const worker = useRef<Worker | null>(null)
   const latest = useRef({ id: 0, query: '' })
   const ready = useRef(false)
 
-  useEffect(() => () => {
-    worker.current?.terminate()
-    worker.current = null
-  }, [])
+  useEffect(() => {
+    if (!active) {
+      ready.current = false
+      setModel('idle')
+      setRanking(false)
+      setResult(undefined)
+      latest.current = { id: 0, query: '' }
+    }
+    return () => {
+      worker.current?.terminate()
+      worker.current = null
+    }
+  }, [active])
 
   function fallBack() {
     worker.current?.terminate()
@@ -63,13 +77,13 @@ export function useSearch() {
           if (latest.current.query) sendQuery(target)
         } else if (data.type === 'results') {
           if (data.id !== latest.current.id) return
-          setResult({ query: latest.current.query, notes: data.notes, mode: 'Hybrid' })
+          setResult({ query: latest.current.query, notes: hybridSearch(latest.current.query, data.similarities), mode: 'Hybrid' })
           setRanking(false)
         } else if (data.type === 'error' && (data.id === undefined || data.id === latest.current.id)) {
           fallBack()
         }
       }
-      dispatch(target, { type: 'init' })
+      dispatch(target, { type: 'init', texts })
     } catch {
       fallBack()
     }
@@ -78,7 +92,8 @@ export function useSearch() {
   function search(query: string) {
     latest.current = { id: latest.current.id + 1, query }
     setResult({ query, notes: keywordSearch(query), mode: 'Keyword' })
-    if (ready.current && worker.current) sendQuery(worker.current)
+    if (query.trim() && ready.current && worker.current) sendQuery(worker.current)
+    else setRanking(false)
   }
 
   return { model, result, ranking, search, enable }

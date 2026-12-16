@@ -14,6 +14,10 @@ Build a static proof of concept using short, project-authored notes about the ap
 | Search by meaning | In a browser with real weights, a paraphrase retrieves its relevant note. The semantic path embeds the user’s query locally. |
 | Recognize insufficient evidence | An unsupported question can produce an explicit abstention. The demo supplies no generated vehicle instructions. |
 
+## Guide navigation milestone
+
+An owner can now import the verified U.S. 2026.41 PDF, browse its bookmark hierarchy as section paths, search the headings locally and open the complete local or official PDF at the destination. The active guide survives reloads and can be removed. Acceptance checks cover edition mismatch, replacement, v1 history migration, keyword fallback and real-model paraphrases. [Scope and measurements](MANUAL_IMPORT.md)
+
 ## Full product
 
 | Surface | Owner outcome | Additional release requirement |

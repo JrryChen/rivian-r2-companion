@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { notes, sampleVersion } from './search'
+import ManualGuide from './manual/ManualGuide'
+import { hybridSearch, keywordSearch, notes, sampleVersion } from './search'
 import { useSearch } from './useSearch'
 import { historyTransaction, withRecent } from './history'
 
@@ -17,7 +18,17 @@ function initialAppearance(): Appearance {
 }
 
 function App() {
-  const { model, result, ranking, search, enable } = useSearch()
+  const [showGuide, setShowGuide] = useState(() => location.hash === '#owners-guide')
+  useEffect(() => {
+    const navigate = () => setShowGuide(location.hash === '#owners-guide')
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [showGuide])
+
+  const { model, result, ranking, search, enable } = useSearch(keywordSearch, hybridSearch, undefined, !showGuide)
   const [input, setInput] = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [historyStatus, setHistoryStatus] = useState<'saved' | 'saving' | 'session'>('saved')
@@ -77,24 +88,25 @@ function App() {
   }[model]
 
   return <>
-    <a className="skip" href="#ask">Skip to search</a>
+    <a className="skip" href={showGuide ? "#owners-guide" : "#ask"}>Skip to content</a>
     <header className="mast">
       <div className="shell mast-inner">
         <a className="wordmark" href="#ask"><span className="r2">R2</span> Companion</a>
         <nav aria-label="Main navigation">
           <a href="#library">Sample library</a>
-          <a href={guide}>Owner’s Guide <span aria-hidden="true">↗</span></a>
+          <a href="#owners-guide" aria-current={showGuide ? "page" : undefined}>Owner’s Guide</a>
         </nav>
       </div>
     </header>
 
     <main className="shell">
+      {showGuide ? <ManualGuide /> : <>
       <section id="ask" aria-labelledby="ask-title" className="hero">
         <div className="terrain" aria-hidden="true" />
         <div className="hero-content">
           <p className="eyebrow hero-label">Sample library search</p>
           <h1 id="ask-title">Ask R2<span aria-hidden="true">.</span></h1>
-          <p className="intro">Search original notes about using this companion. For vehicle instructions, open the official Owner’s Guide.</p>
+          <p className="intro">Search original notes about using this companion. For vehicle topics, <a className="guide-intro-link" href="#owners-guide">search your Owner’s Guide</a>.</p>
           <form role="search" onSubmit={event => { event.preventDefault(); ask(input) }}>
             <label className="sr-only" htmlFor="question">Question</label>
             <span className="lens" aria-hidden="true" />
@@ -162,6 +174,7 @@ function App() {
           </section>}
         </aside>
       </div>
+      </>}
     </main>
     <footer className="shell"><strong>R2 Companion</strong><span>Unofficial community project. Independent of Rivian.</span></footer>
   </>

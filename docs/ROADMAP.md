@@ -11,6 +11,12 @@ The initial deliverable covers feasibility, the static foundation and a small br
 | 4 · Evaluation and offline use | Expand the reviewed benchmark to 100–200 questions, compare all three retrieval modes, measure cold/warm latency and memory on mobile Safari. Add versioned offline shell caching, quota handling and migration tests. | Report results by query class. Verify a cached offline reload, interrupted import, storage eviction, model failure and upgrade from a previous schema on real hardware. Log the device and browser build. |
 | 5 · Pages and freshness | Configure a reviewed Pages release through GitHub Actions. Check the official guide listing for changes and record candidates for human verification. | Test a project-path deployment, direct citation navigation, asset cache upgrade and rollback. Verify a changed edition is flagged before any new claims reach owners. |
 
+## Current position
+
+The first Phase 3 increment is implemented for the U.S. 2026.41 edition. Local import, digest verification, bookmark paths, keyword and opt-in semantic ranking, page citations, durable storage and removal have browser coverage. Testing includes the real guide locally and copyright-free fixtures in public CI. The Pages workflow is configured. A public release is a separate action. [Import review and benchmark](MANUAL_IMPORT.md)
+
+The navigation benchmark now covers 100 questions across all 15 chapters. Next, investigate the measured false returns and missed destinations, validate source-link landing and storage pressure on a physical iPhone, and exercise offline app reload. A body-text pipeline requires a separate source-rights decision. The current edition disables copying. Keep troubleshooting, emergency instructions and extracted answers pending their source and context reviews.
+
 ## First manual-import experiment
 
 1. Select an edition from the official landing page. Record URL, access date, legal scope, file digest, region, language and software applicability. Decide whether local import is feasible for that edition.

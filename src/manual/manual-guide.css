@@ -1,0 +1,26 @@
+.manual-guide { margin: 2rem 0 3rem; }
+.guide-header { padding: clamp(1.4rem, 4vw, 3rem); background: var(--hero); color: #f6faff; border-radius: 19px; }
+.guide-header h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); margin: 0 0 .6rem; }
+.guide-header p { max-width: 58ch; }
+.guide-header .text-link { color: var(--accent); }
+.guide-edition { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 1.3rem 0 2rem; }
+.guide-description, .guide-status, .guide-count, .guide-path { color: var(--sub); }
+.guide-management { flex: 0 1 22rem; }
+.guide-actions, .page-citations, .guide-pagination { display: flex; gap: 1rem; flex-wrap: wrap; align-items: baseline; }
+.choose-guide { cursor: pointer; background: var(--accent); color: #102942; border-radius: .42rem; padding: .6rem 1rem; font-weight: 650; }
+#manual-file:focus-visible + label { outline: 3px solid var(--link); outline-offset: 3px; }
+#manual-file:disabled + label, .guide-pagination button:disabled { opacity: .55; cursor: default; }
+.guide-status, .guide-error { font-size: .9rem; margin-top: .6rem; }
+.guide-error { border-inline-start: 3px solid var(--accent); padding-inline-start: .65rem; }
+.manual-query { display: grid; gap: .3rem; max-width: 36rem; margin: 1.2rem 0 .5rem; font-weight: 600; }
+.manual-query input { background: var(--panel); border: 1px solid var(--rule); padding: .65rem .8rem; border-radius: .5rem; color: var(--ink); }
+.guide-list { list-style: none; margin: .7rem 0 0; padding: 0; }
+.guide-list li { padding: .9rem 0; border-top: 1px solid var(--rule); }
+.guide-count, .guide-path, .page-citations { font-size: .86rem; }
+.page-citations a { color: var(--link); text-decoration: underline; text-underline-offset: .15rem; }
+
+.guide-intro-link { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; }
+.guide-model { margin: .7rem 0; }
+.guide-model .outline { margin: 0 0 .4rem; }
+.guide-model p { font-size: .875rem; }
+.manual-query input::placeholder { color: var(--sub); }

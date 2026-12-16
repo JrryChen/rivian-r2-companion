@@ -32,6 +32,10 @@ On December 15, 2026, the benchmark ran in headless Chromium 160.0.8195.19 on ar
 
 Initializing the model and six document vectors took 1.29 s in one fresh benchmark browser session. Across 12 sequential warm queries, worker processing took a median of 5.3 ms and a nearest-rank p95 of 7.0 ms. Network and OS caching can affect initialization. These measurements exclude page rendering. Physical-phone latency, peak memory and offline relaunch remain unmeasured.
 
+## Imported-guide benchmark
+
+The real-guide benchmark covers 100 navigation questions across 15 chapters of the verified edition. Results include per-split metrics and visually checked target pages. [Protocol, results and limitations](MANUAL_IMPORT.md)
+
 ## Manual benchmark design
 
 After selecting an official edition, construct a versioned benchmark of 100–200 owner questions. A suggested initial target of 120 includes 70 answerable questions, 25 ambiguous questions that require qualifiers and 25 unsupported questions. Include terse symptoms, paraphrases, acronyms, incorrect assumptions, questions about other models, and safety-critical cases across these groups. Use original wording. Keep guide text and derived private artifacts within the documented rights scope.

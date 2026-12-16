@@ -3,10 +3,10 @@ import { notes, type Note } from './corpus'
 
 export { notes, sampleVersion, type Note } from './corpus'
 
-export type WorkerRequest = { type: 'init' } | { type: 'search'; id: number; query: string }
+export type WorkerRequest = { type: 'init'; texts?: string[] } | { type: 'search'; id: number; query: string }
 export type WorkerReply =
   | { type: 'ready' }
-  | { type: 'results'; id: number; notes: Note[] }
+  | { type: 'results'; id: number; similarities: number[] }
   | { type: 'error'; id?: number; message: string }
 
 const ignored = new Set('a about an and are as at be can could do does for from how i if in into is it me my of on or r2 rivian s should that the their there these this to using was what when where which who will with would you your'.split(' '))
@@ -37,9 +37,9 @@ export function normalizedDot(a: Float32Array, b: Float32Array): number {
 }
 
 /** Development thresholds for the sample library. Scores do not express confidence. */
-function semanticCandidates(similarities: readonly number[], requireClearWinner: boolean): Note[] {
-  if (similarities.length !== notes.length) throw new Error('Missing document similarities')
-  const sorted = notes.map((note, i) => ({ note, cosine: similarities[i] }))
+export function semanticCandidates<T>(records: readonly T[], similarities: readonly number[], requireClearWinner: boolean): T[] {
+  if (similarities.length !== records.length) throw new Error('Missing document similarities')
+  const sorted = records.map((note, i) => ({ note, cosine: similarities[i] }))
     .filter(hit => Number.isFinite(hit.cosine))
     .sort((a, b) => b.cosine - a.cosine)
   const [first, second] = sorted
@@ -50,14 +50,18 @@ function semanticCandidates(similarities: readonly number[], requireClearWinner:
 
 export function semanticSearch(query: string, similarities: readonly number[]): Note[] {
   if (!tokenize(query).length) return []
-  return semanticCandidates(similarities, true)
+  return semanticCandidates(notes, similarities, true)
 }
 
 export function hybridSearch(query: string, similarities: readonly number[]): Note[] {
   if (!tokenize(query).length) return []
   const lexical = keywordSearch(query)
-  const semantic = semanticCandidates(similarities, !lexical.length)
-  const scores = new Map<Note, number>()
+  const semantic = semanticCandidates(notes, similarities, !lexical.length)
+  return fuseRanks(lexical, semantic)
+}
+
+export function fuseRanks<T>(lexical: readonly T[], semantic: readonly T[]): T[] {
+  const scores = new Map<T, number>()
   for (const ranking of [lexical, semantic]) {
     ranking.forEach((note, rank) => {
       scores.set(note, (scores.get(note) ?? 0) + 1 / (10 + rank + 1))

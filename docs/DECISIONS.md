@@ -19,3 +19,7 @@
 ## 005 · Separate durable owner data from rebuildable assets
 
 **Accepted direction for manual support.** Owner-selected source documents, preferences and history have a different lifecycle from app bundles, model resources and derived indexes. Version storage separately. Use content and preprocessing identities for indexes, and recover from interrupted replacements. A model or shell update must preserve existing owner data. Test migrations and offline reloads before making an offline support claim.
+
+## 006 · Use bookmarks for the November 2026 guide
+
+**Accepted for the import milestone.** The verified PDF disables copying and includes a navigable document outline. Index the headings and their ancestors in the owner’s browser. Link to the complete, edition-specific PDF. Read no page-body text and distribute no guide material or derived index. A permissioned source and a context audit would be needed to introduce extracted procedures. Store the owner’s file as bytes in IndexedDB and rebuild derived data on use. Keep semantic heading search opt-in while gathering broader mobile and retrieval evidence. [Review and measured comparison](MANUAL_IMPORT.md)

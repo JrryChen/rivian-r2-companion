@@ -3,7 +3,7 @@ import { normalizedDot, notes } from './index'
 
 const revision = '751bff37182d3f1213fa05d7196b954e230abad9'
 
-export async function loadSimilarityScorer() {
+export async function loadSimilarityScorer(texts = notes.map(note => note.title + '\n' + note.body)) {
   env.allowLocalModels = false
   if (env.backends.onnx?.wasm) env.backends.onnx.wasm.numThreads = 1
   const extract = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {
@@ -25,7 +25,10 @@ export async function loadSimilarityScorer() {
     }
   }
 
-  const documents = await embed(notes.map(note => note.title + '\n' + note.body))
+  const documents: Float32Array[] = []
+  for (let start = 0; start < texts.length; start += 16) {
+    documents.push(...await embed(texts.slice(start, start + 16)))
+  }
   return async (query: string) => {
     const [question] = await embed([query])
     return documents.map(doc => normalizedDot(question, doc))

@@ -16,11 +16,19 @@ MiniSearch weights title and section matches above body matches. Candidates must
 
 ## Persistence and offline behavior
 
-The demo keeps the five most recent distinct questions in an IndexedDB v1 store. The history control can clear them. Keep IndexedDB schema versions independent of application builds. Model resources can be cached by revision in the browser. Quotas and eviction can change availability between visits. A first download, a cache hit and an offline app reload are different acceptance checks. The full-product offline milestone adds app-shell caching and verifies each case on a target phone. [WebKit storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/)
+The demo keeps the five most recent distinct questions in the preferences store introduced in IndexedDB v1. The history control can clear them. Keep IndexedDB schema versions independent of application builds. Model resources can be cached by revision in the browser. Quotas and eviction can change availability between visits. A first download, a cache hit and an offline app reload are different acceptance checks. The full-product offline milestone adds app-shell caching and verifies each case on a target phone. [WebKit storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/)
 
 For manual ingestion, key the document by its digest and keep immutable edition metadata alongside the local file. Store sections, passages, provenance and context references under that document ID. Key derived indexes by document digest, extraction version, tokenizer, model revision, dtype, pooling and normalization. Write a new index generation before atomically switching the active pointer. Delete obsolete generations only after the new one is usable. On quota failure or interruption, retain the previous working edition. Use versioned IndexedDB upgrades for schema changes and test migrations from existing stores.
 
-## Proposed manual import pipeline
+## Implemented manual navigation
+
+`#owners-guide` accepts one digest-verified local PDF. PDF.js reads its outline in a separate PDF worker. The importer resolves destinations to one-based physical pages and retains each heading’s ancestor path and ordinal ID. Distinct headings can share a source page. Citations pair the edition with a local Blob URL or a pinned official PDF URL. The viewer receives the entire document, keeping continuation pages accessible.
+
+IndexedDB v2 retains the v1 preferences store and adds a manual store. A single transaction replaces or deletes the verified PDF bytes. A reload rechecks the digest and rebuilds the index. The current import persists the source only. Headings and vectors live in memory. Failed validation leaves the previous guide available. A new import can run in session memory if saving fails.
+
+MiniSearch indexes headings and their paths. The opt-in Transformers.js worker embeds path and title in batches of 16 and returns cosine similarities. The app fuses ranks using the same settings measured by the guide benchmark. The model receives questions and headings only on the device. For this edition, search returns navigation links. [Manual navigation review](MANUAL_IMPORT.md)
+
+## Proposed pipeline for permissioned body text
 
 - Let the owner select a legally obtained PDF using the browser file picker. Use PDF.js locally to identify headings, page boundaries, section order and text. Evaluate direct browser fetch separately for the exact official URL and origin. See the [source register](DATA_SOURCES.md).
 - Compare the digest with a reviewed manifest. Track document title, model year, software version, locale, download URL, verification date and printable page labels alongside physical PDF page indices. Mark an unknown edition unverified. Avoid pooling passages across editions.
