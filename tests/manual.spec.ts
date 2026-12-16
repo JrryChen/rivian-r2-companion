@@ -4,6 +4,7 @@ import { edition } from '../src/manual/edition'
 const filePath = 'r2-owners-guide/r2-my27-og-en-us-2026410.pdf'
 
 test('upgrades a v1 browser and rejects a renamed file without losing history', async ({ page }) => {
+  await page.route(edition.pdfUrl, route => route.abort())
   // Use an empty same-origin document so the app cannot create v2 before the fixture.
   await page.route('**/migration-fixture', route => route.fulfill({ contentType: 'text/html', body: '<title>Migration</title>' }))
   await page.goto('migration-fixture')
@@ -24,7 +25,7 @@ test('upgrades a v1 browser and rejects a renamed file without losing history', 
   await page.goto('./')
   await expect(page.getByRole('button', { name: 'earlier question' })).toBeVisible()
   await page.getByRole('link', { name: 'Owner’s Guide', exact: true }).click()
-  await page.getByLabel('Choose guide PDF').setInputFiles({
+  await page.getByLabel('Open a local PDF').setInputFiles({
     name: 'r2-my27-og-en-us-2026410.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-other'),
   })
   await expect(page.getByRole('alert')).toContainText('Unverified edition')
@@ -38,6 +39,7 @@ test('@guide imports the owner file locally, cites original pages, persists and 
   const violations: string[] = []
   // Serve local app assets only. Reject uploads and any external asset fetch.
   await context.route('**/*', async route => {
+    if (route.request().url() === edition.pdfUrl) return route.abort()
     const request = route.request()
     if (!['GET', 'HEAD'].includes(request.method()) || new URL(request.url()).origin !== new URL(baseURL!).origin) {
       violations.push(request.method() + ' ' + new URL(request.url()).origin)
@@ -46,7 +48,7 @@ test('@guide imports the owner file locally, cites original pages, persists and 
     return route.continue()
   })
   await page.goto('./#owners-guide')
-  const picker = page.getByLabel('Choose guide PDF')
+  const picker = page.getByLabel('Open a local PDF')
   const started = Date.now()
   await picker.setInputFiles(filePath)
   await expect(page.getByText('Verified edition', { exact: true })).toBeVisible()
@@ -80,9 +82,10 @@ test('@guide imports the owner file locally, cites original pages, persists and 
 })
 
 test('@guide finds a paraphrase in the imported bookmarks with the real model', async ({ page, context }) => {
+  await page.route(edition.pdfUrl, route => route.abort())
   test.setTimeout(180_000)
   await page.goto('./#owners-guide')
-  await page.getByLabel('Choose guide PDF').setInputFiles(filePath)
+  await page.getByLabel('Open a local PDF').setInputFiles(filePath)
   const query = page.getByRole('searchbox', { name: 'Search guide headings' })
   await query.fill('Where do I read about updating the car software?')
   await expect(page.getByText(/No matching headings/)).toBeVisible()
@@ -96,6 +99,7 @@ test('@guide finds a paraphrase in the imported bookmarks with the real model', 
 })
 
 test('@guide handles storage pressure on initial import and replacement', async ({ page }) => {
+  await page.route(edition.pdfUrl, route => route.abort())
   await page.addInitScript(() => {
     const put = IDBObjectStore.prototype.put
     IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
@@ -107,7 +111,7 @@ test('@guide handles storage pressure on initial import and replacement', async 
   })
   await page.goto('./#owners-guide')
   await page.evaluate(() => sessionStorage.setItem('simulate-full-storage', 'yes'))
-  const picker = page.getByLabel('Choose guide PDF')
+  const picker = page.getByLabel('Open a local PDF')
   const query = page.getByRole('searchbox', { name: 'Search guide headings' })
   await picker.setInputFiles(filePath)
   await expect(page.getByRole('alert')).toContainText('for this visit')
@@ -126,4 +130,27 @@ test('@guide handles storage pressure on initial import and replacement', async 
   await page.reload()
   await query.fill('fob software')
   await expect(page.getByRole('link', { name: 'Open local PDF, page 30' })).toBeVisible()
+})
+
+test('@guide automatically opens the official edition and reuses it on reload', async ({ page }) => {
+  let downloads = 0
+  await page.route(edition.pdfUrl, route => {
+    downloads++
+    return route.fulfill({ path: filePath, contentType: 'application/pdf' })
+  })
+  await page.goto('./#owners-guide')
+  const saved = page.getByText('Saved in this browser.', { exact: true })
+  await expect(saved).toBeVisible()
+  await page.reload()
+  await expect(saved).toBeVisible()
+  expect(downloads).toBe(1)
+  await page.getByRole('button', { name: 'Remove guide' }).click()
+  const load = page.getByRole('button', { name: 'Load official guide' })
+  await expect(load).toBeVisible()
+  await page.reload()
+  await expect(load).toBeVisible()
+  expect(downloads).toBe(1)
+  await load.click()
+  await expect(saved).toBeVisible()
+  expect(downloads).toBe(2)
 })

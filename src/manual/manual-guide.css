@@ -24,3 +24,4 @@
 .guide-model .outline { margin: 0 0 .4rem; }
 .guide-model p { font-size: .875rem; }
 .manual-query input::placeholder { color: var(--sub); }
+.local-guide-option { cursor: pointer; color: var(--link); text-decoration: underline; }

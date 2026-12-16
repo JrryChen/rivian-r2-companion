@@ -63,7 +63,7 @@ function GuideHeadings({ guide }: { guide: OpenGuide }) {
   </section>
 }
 
-type Stage = 'restoring' | 'verifying' | 'saving' | 'removing' | 'idle'
+type Stage = 'restoring' | 'downloading' | 'verifying' | 'saving' | 'removing' | 'idle'
 
 export default function ManualGuide() {
   const [guide, setGuide] = useState<OpenGuide>()
@@ -97,8 +97,12 @@ export default function ManualGuide() {
     const { signal } = controller
     async function restore() {
       try {
-        const file = await readManual()
-        if (signal.aborted || !file) return
+        const file = await readManual().catch(() => undefined)
+        if (signal.aborted || file === null) return
+        if (!file) {
+          await download(signal)
+          return
+        }
         setHasStored(true)
         const index = await parse(file, signal)
         if (!signal.aborted) openGuide(file, index, true)
@@ -122,8 +126,24 @@ export default function ManualGuide() {
     return controller.signal
   }
 
-  async function choose(file: File) {
-    const signal = begin('verifying')
+  async function download(signal: AbortSignal) {
+    try {
+      setStage('downloading')
+      const response = await fetch(edition.pdfUrl, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      if (!response.ok) throw new Error('Download failed')
+      const file = await response.blob()
+      signal.throwIfAborted()
+      await choose(file, signal)
+    } catch {
+      if (!signal.aborted) {
+        setStage('idle')
+        setError('Could not download the official guide. Retry or open your local PDF.')
+      }
+    }
+  }
+
+  async function choose(file: Blob, signal = begin('verifying')) {
+    setStage('verifying')
     try {
       const index = await parse(file, signal)
       if (signal.aborted) return
@@ -169,6 +189,7 @@ export default function ManualGuide() {
   const pending = stage === 'restoring' || stage === 'saving' || stage === 'removing'
   const status = {
     restoring: progress || 'Checking this browser for a saved guide…',
+    downloading: 'Downloading the official guide…',
     verifying: progress || 'Verifying the PDF edition…',
     saving: 'Saving the verified guide in this browser…',
     removing: 'Removing the saved guide…',
@@ -178,7 +199,7 @@ export default function ManualGuide() {
   return <section id="owners-guide" className="manual-guide" aria-labelledby="guide-title">
     <header className="guide-header">
       <h1 id="guide-title">Owner’s Guide</h1>
-      <p>Choose your R2 guide to find sections and open their original PDF pages. Your copy stays on this device.</p>
+      <p>Search the verified R2 guide and open the original pages. Your browser downloads the guide from Rivian once and saves it on this device.</p>
       <a className="text-link" href="https://rivian.com/support/article/r2-owners-guide" target="_blank"
         rel="noopener noreferrer">Get the official guide <span aria-hidden="true">↗</span></a>
     </header>
@@ -193,13 +214,15 @@ export default function ManualGuide() {
       </div>
       <div className="guide-management">
         <div className="guide-actions">
+          {!guide && stage === 'idle' && <button type="button" className="choose-guide"
+            onClick={() => void download(begin('downloading'))}>Load official guide</button>}
           <input type="file" id="manual-file" className="sr-only" accept=".pdf,application/pdf" disabled={pending}
             onChange={event => {
               const file = event.currentTarget.files?.[0]
               event.currentTarget.value = ''
               if (file) void choose(file)
             }} />
-          <label className="choose-guide" htmlFor="manual-file">Choose guide PDF</label>
+          <label className="local-guide-option" htmlFor="manual-file">Open a local PDF</label>
           {(guide || hasStored) && <button type="button" className="text-link" disabled={pending} onClick={remove}>Remove guide</button>}
         </div>
         <p role="status" className="guide-status">{status}</p>

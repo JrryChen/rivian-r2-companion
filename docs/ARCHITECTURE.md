@@ -22,7 +22,7 @@ For manual ingestion, key the document by its digest and keep immutable edition 
 
 ## Implemented manual navigation
 
-`#owners-guide` accepts one digest-verified local PDF. PDF.js reads its outline in a separate PDF worker. The importer resolves destinations to one-based physical pages and retains each heading’s ancestor path and ordinal ID. Distinct headings can share a source page. Citations pair the edition with a local Blob URL or a pinned official PDF URL. The viewer receives the entire document, keeping continuation pages accessible.
+`#owners-guide` restores a saved PDF or fetches the pinned official edition on first visit. A local file is an optional fallback. Both paths verify the same digest before indexing. Removing the guide stores an empty marker so a later visit waits for the user to reload it. PDF.js reads its outline in a separate PDF worker. The importer resolves destinations to one-based physical pages and retains each heading’s ancestor path and ordinal ID. Distinct headings can share a source page. Citations pair the edition with a local Blob URL or a pinned official PDF URL. The viewer receives the entire document, keeping continuation pages accessible.
 
 IndexedDB v2 retains the v1 preferences store and adds a manual store. A single transaction replaces or deletes the verified PDF bytes. A reload rechecks the digest and rebuilds the index. The current import persists the source only. Headings and vectors live in memory. Failed validation leaves the previous guide available. A new import can run in session memory if saving fails.
 

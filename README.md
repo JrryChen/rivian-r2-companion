@@ -1,10 +1,10 @@
 # R2 Companion
 
-A privacy-first, unofficial reference app for Rivian R2 owners. Import a supported Owner’s Guide to search its bookmarked sections with keywords or an optional on-device embedding model. Each result opens the original PDF at its cited page. The six-note sample library is also available without a guide.
+A privacy-first, unofficial reference app for Rivian R2 owners. Open the verified Owner’s Guide to search its bookmarked sections with keywords or an optional on-device embedding model. Each result opens the original PDF at its cited page. The six-note sample library is also available without a guide.
 
 ## Search your guide
 
-1. Open **Owner’s Guide** and select **Choose guide PDF**. The supported file is the U.S. November 2026 edition for model year 2027, software 2026.41. The app checks the file contents against the verified edition.
+1. Open **Owner’s Guide**. On the first visit it downloads the verified edition directly from Rivian. Later visits reuse the saved copy. **Open a local PDF** is available if the download fails. The supported file is the U.S. November 2026 edition for model year 2027, software 2026.41. The app checks the file contents against the verified edition.
 2. Enter a topic such as **fob software**. Select **Enable semantic heading search** to use natural-language questions. For example, try **Where do I read about updating the car software?**
 3. Open **Local PDF** or **Official PDF** to read the full source. A link lands on the start page of the section. Some topics span several pages, and browser PDF viewers vary in their support for page fragments.
 4. The guide stays in this browser until you choose **Remove guide** or the browser clears its storage. First-time semantic search downloads public model assets. PDF import and keyword navigation work with just the app assets. [Official guide listing](https://rivian.com/support/article/r2-owners-guide)
