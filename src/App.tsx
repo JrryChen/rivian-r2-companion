@@ -100,7 +100,7 @@ function App() {
             <span className="lens" aria-hidden="true" />
             <input ref={inputRef} type="search" id="question" value={input} onChange={event => setInput(event.target.value)}
               maxLength={500} placeholder="Ask about the companion…" autoComplete="off" required />
-            <button type="submit" className="gold">Search <span aria-hidden="true">→</span></button>
+            <button type="submit" className="search-submit">Search <span aria-hidden="true">→</span></button>
           </form>
           <div className="examples" aria-label="Example questions">
             {examples.map(query => <button type="button" key={query} onClick={() => ask(query)}>{query}</button>)}

@@ -50,4 +50,4 @@ Transformers.js v4 supplies browser feature extraction and cache support for mod
 
 The initial registry check returned React and React DOM 19.3.1, Vite 8.4.3, Tailwind and its Vite plugin 4.3.5, MiniSearch 7.2.0 and Vitest 5.1.2 under MIT. TypeScript 7.0.2, Transformers.js 4.3.2 and Playwright Test 1.66.0 report Apache-2.0. Preserve third-party notices and check new versions against the declared Node engines and target browsers. The package lock records exact resolved dependencies. [Lockfile](../package-lock.json)
 
-The Delivery Log uses a gold accent, evergreen panels, restrained navigation and light neutral surfaces. The companion uses those cues with independently implemented components and styles. [Delivery Log reference](https://github.com/jrrychen/rivian-r2-delivery-checklist)
+The Delivery Log uses a gold accent, evergreen panels, restrained navigation and light neutral surfaces. The companion uses similar navigation with navy surfaces, blue links and the same yellow accent. [Delivery Log reference](https://github.com/jrrychen/rivian-r2-delivery-checklist)
